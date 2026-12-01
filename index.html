@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1F4E78"><link rel="apple-touch-icon" href="icon-192.png"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apontamento de Peças</title><style>
+body{font-family:Arial,sans-serif;max-width:900px;margin:20px auto;padding:0 12px}
+h1{font-size:22px}.box{background:#eef3f8;padding:14px;border-radius:8px;margin-bottom:16px}
+input{padding:9px;font-size:16px;margin:4px 0;width:100%;box-sizing:border-box}
+button{padding:10px 16px;font-size:15px;margin:4px 4px 0 0;cursor:pointer;border:0;border-radius:6px;background:#1F4E78;color:#fff}
+button.r{background:#b33}button.g{background:#2a7}
+#desc{font-size:18px;font-weight:bold;min-height:24px;margin:6px 0}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #888;padding:6px;text-align:left}th{background:#1F4E78;color:#fff}
+td.q{text-align:right}.chip{white-space:nowrap}.chip a{color:#c00;text-decoration:none}.ok{color:#080}.er{color:#c00}
+@media print{.box,.no{display:none}body{margin:0}}
+</style></head><body>
+<h1>Apontamento de Peças</h1>
+<div class="box">
+<label>Código PCMA (ou Desenho)</label><input id="cod" list="lst" autofocus autocomplete="off" placeholder="Digite ou bipe o código e tecle Enter">
+<datalist id="lst"></datalist>
+<div id="desc"></div>
+<label>Quantidade</label><input id="qtd" type="number" min="0" step="any" placeholder="Quantidade enviada">
+<button onclick="add()">Lançar (Enter)</button>
+</div>
+<div class="no"><button class="g" onclick="window.print()">Imprimir listagem</button>
+<button onclick="csv()">Exportar CSV</button><button class="r" onclick="limpar()">Limpar tudo</button></div>
+<h2>Listagem apontada <small id="dt"></small></h2>
+<table><thead><tr><th>#</th><th>Cód. PCMA</th><th>Descrição</th><th>Lançamentos</th><th>Total</th></tr></thead><tbody id="tb"></tbody>
+<tfoot><tr><th colspan="4" style="text-align:right">TOTAL GERAL</th><th id="tot" style="text-align:right"></th></tr></tfoot></table>
+<script>
+const P=[{"c": "52126848", "d": "CJ. PEDALEIRA 281", "s": "521268480"}, {"c": "100282990A", "d": "REVEST. SUPERIOR COLUNA DIREÇÃO", "s": "1002829500"}, {"c": "52235113", "d": "CJ. PEDAL FREIO AT 376 (521519040)", "s": "522351130"}, {"c": "100256654", "d": "REVESTIMENTO PARA-LAMA ANT.", "s": "1002790150"}, {"c": "3584368", "d": "REVEST. INT. MONTANTE POST. ESQ. ARGO SPORTING", "s": "1002443680"}, {"c": "9855159680B", "d": "CONJ. PEDALEIRAS ARGO X", "s": "9855159680"}, {"c": "3584372", "d": "REVEST. INT. MONTANTE POST. DIR. ARGO SPORTING", "s": "1002443720"}, {"c": "100256658", "d": "REVESTIMENTO PARA-LAMA POST.", "s": "1002790160"}, {"c": "2232000", "d": "SCATOLLA MOBI (3), ARGO (3), PICK-UP (4) & FASTBACK", "s": "518947950"}, {"c": "3586940", "d": "RIPARO PULEGGIA MOTOR ARGO 1.0 GSE", "s": "522766940"}, {"c": "3586795", "d": "BATENTE PORTA DX. ARGO TT (376)", "s": "520867950"}, {"c": "52189843", "d": "CJ. PEDALEIRA STRADA AUTOMATICA", "s": "521898430"}, {"c": "100256650", "d": "REVESTIMENTO PARA-LAMA ANT.", "s": "1002790140"}, {"c": "3634197", "d": "CONDUTOR DE AR CENTRAL 363/376", "s": "521641970"}, {"c": "3587311", "d": "CONVERGEDOR ARGO", "s": "520573110"}, {"c": "100260531", "d": "REVESTIMENTO SUP. PICK-UP COMPLETO", "s": "1002790130"}, {"c": "9845588580B", "d": "CONJ. PEDALEIRAS ARGO X", "s": "9845588580"}, {"c": "100256662", "d": "REVESTIMENTO PARA-LAMA POST.", "s": "1002790170"}, {"c": "52191855", "d": "CJ. PEDALEIRA ARGO", "s": "521918550"}, {"c": "100282980", "d": "TAMPA CENTRAL SUPERIOR", "s": "1002836210"}, {"c": "100282960A", "d": "PORTA OBJETOS SUPERIOR PAINEL DE INSTRUM.", "s": "1002829470"}, {"c": "100282970", "d": "MOLDURA CENTRAL PAINEL INST.", "s": "1002829450"}, {"c": "3634198", "d": "CONDUTOR DE AR LATERAL DX 363/376", "s": "521641980"}, {"c": "1757000", "d": "SCATOLLA FIORINO (2)", "s": "517911490"}, {"c": "3411808", "d": "RECOBRIMENTO A ROTOR LATORE MOBI", "s": "1002418080"}, {"c": "3586796", "d": "BATENTE PORTA SX. ARGO TT (376)", "s": "520867960"}, {"c": "3634199", "d": "CONDUTOR DE AR LATERAL SX 363/376", "s": "521641990"}, {"c": "3635670", "d": "SCATOLLA 363 PULSE (3)", "s": "522156700"}, {"c": "9855159780B", "d": "CONJ. PEDALEIRAS ARGO X", "s": "9855159780"}, {"c": "52226115", "d": "MODULO PEDAL EMBREAGEM 363 (522112590)", "s": "522261150"}, {"c": "52213463", "d": "CONJ PEDALEIRA 376/ PULSE ABARTH", "s": "522134630"}, {"c": "9859519120", "d": "TAPETE SUPERIOR DO PAINEL", "s": "7358195530"}, {"c": "3589785", "d": "BOCAL ABASTECIMENTO COMBUSTIVEL PULSE/ BEST", "s": "520997850"}, {"c": "52191856", "d": "CONJ PEDALEIRA ARGO CVT AUTOMATICO", "s": "521918560"}, {"c": "52151505", "d": "CJ. PEDALEIRA DE FREIO/ ACELERADOR 363", "s": "521519050"}, {"c": "3764496", "d": "BOCAL ABASTECIMENTO COMBUSTIVEL", "s": "521744960"}, {"c": "3412613", "d": "BOCAL ABASTECIMENTO COMBUSTIVEL", "s": "522126130"}, {"c": "1756300", "d": "REPARO/PARA BOCAL", "s": "518273640"}, {"c": "1752011", "d": "CONJ. PEDALEIRA MOBI/ STRADA MANUAL/ FIORINO", "s": "465444360"}, {"c": "52041758", "d": "REVEST. INT. MONTANTE POST ESQ. ARGO", "s": "520417580"}, {"c": "3584366", "d": "REVEST. INT. MONTANTE POST. ESQ. ARGO", "s": "1002443660"}, {"c": "3584370", "d": "REVEST. INT. MONTANTE POST. DIR. ARGO", "s": "1002443700"}];let L=JSON.parse(localStorage.getItem("apont2")||"[]");
+const $=i=>document.getElementById(i);
+$("lst").innerHTML=P.map(p=>`<option value="${p.c}">${p.d}</option>`).join("");
+$("dt").textContent="- "+new Date().toLocaleDateString("pt-BR");
+function achar(v){v=v.trim().toUpperCase();return P.find(p=>p.c.toUpperCase()==v||p.s==v)}
+$("cod").addEventListener("input",()=>{const p=achar($("cod").value);$("desc").innerHTML=p?`<span class="ok">${p.d}</span>`:($("cod").value?'<span class="er">Código não encontrado</span>':"")});
+$("cod").addEventListener("keydown",e=>{if(e.key=="Enter"){e.preventDefault();if(achar($("cod").value))$("qtd").focus()}});
+$("qtd").addEventListener("keydown",e=>{if(e.key=="Enter")add()});
+function add(){const p=achar($("cod").value),q=parseFloat($("qtd").value);
+if(!p){alert("Código não encontrado");return}if(isNaN(q)){alert("Digite a quantidade");return}
+L.push({c:p.c,d:p.d,q});
+save();$("cod").value="";$("qtd").value="";$("desc").innerHTML="";$("cod").focus()}
+function save(){localStorage.setItem("apont2",JSON.stringify(L));draw()}
+function draw(){const G=[];L.forEach((l,i)=>{let g=G.find(x=>x.c==l.c);if(!g){g={c:l.c,d:l.d,v:[]};G.push(g)}g.v.push({q:l.q,i})});
+$("tb").innerHTML=G.map((g,n)=>`<tr><td>${n+1}</td><td>${g.c}</td><td>${g.d}</td><td>${g.v.map(v=>`<span class="chip">${v.q}<a class="no" href="#" onclick="del(${v.i});return false" title="Apagar este valor"> x</a></span>`).join(" + ")}</td><td class="q"><b>${g.v.reduce((a,v)=>a+v.q,0)}</b></td></tr>`).join("");
+$("tot").textContent=L.reduce((a,l)=>a+l.q,0)}
+function del(i){L.splice(i,1);save()}
+function limpar(){if(confirm("Apagar todos os lançamentos?")){L=[];save()}}
+function csv(){const t="Cod;Descricao;Lancamentos;Total\n"+Object.values(L.reduce((m,l)=>{(m[l.c]=m[l.c]||{c:l.c,d:l.d,v:[]}).v.push(l.q);return m},{})).map(g=>`${g.c};${g.d};${g.v.join(" + ")};${g.v.reduce((a,b)=>a+b,0)}`).join("\n");
+const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+t],{type:"text/csv"}));a.download="apontamento.csv";a.click()}
+draw();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
